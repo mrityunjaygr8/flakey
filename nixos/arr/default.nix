@@ -169,6 +169,29 @@
     live-restore = true;
   };
 
+  # Docker 29 shells out to `nft` for its nftables cleanup, and nixpkgs's
+  # dockerd wrapper only puts iptables in PATH. Without the tool every start
+  # logs "Failed to find nft tool" and stale nftables rules are never removed.
+  virtualisation.docker.extraPackages = [pkgs.nftables];
+
+  # k3s's kube-router network-policy controller rewrites the whole iptables
+  # filter table in a burst during k3s startup: `iptables -t filter -S`, then
+  # `iptables-restore -T filter` from that snapshot, with neither -w nor
+  # --noflush. A chain created between the two calls is deleted. If dockerd
+  # creates DOCKER-FORWARD in that window, setupIPChains rolls back, the daemon
+  # fails, and the retry wipes the bridge network store, leaving arr_default
+  # uncreatable. Start docker once the startup burst is over instead.
+  systemd.services.docker-wait-for-k3s = {
+    description = "wait for k3s iptables churn to settle before starting docker";
+    wantedBy = ["multi-user.target"];
+    after = ["k3s.service"];
+    before = ["docker.service"];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.coreutils}/bin/sleep 45";
+    };
+  };
+
   # dockerd starts containers with `restart: unless-stopped` as soon as it is
   # up. If that happens before /mnt/media is mounted, those containers bind the
   # empty directory underneath the mount and never see the media disk until
@@ -177,9 +200,11 @@
   # missing, docker still starts and arr-media-watchdog reports it.
   # NB: these must be the typed options -- `unitConfig.after` is emitted
   # verbatim and systemd ignores lowercase directives.
+  # It also waits for docker-wait-for-k3s.service, which holds docker back
+  # until k3s's startup iptables churn is over.
   systemd.services.docker = {
-    wants = ["mnt-media.mount"];
-    after = ["mnt-media.mount"];
+    wants = ["mnt-media.mount" "docker-wait-for-k3s.service"];
+    after = ["mnt-media.mount" "docker-wait-for-k3s.service"];
   };
   # virtualisation.containers.enable = true;
   # virtualisation = {
