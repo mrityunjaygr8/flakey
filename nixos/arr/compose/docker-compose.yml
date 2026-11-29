@@ -264,7 +264,7 @@ services:
       - "traefik.http.routers.abs.tls=true"
       - "traefik.http.routers.abs.tls.certresolver=myresolver"
       - "traefik.http.services.abs.loadbalancer.server.port=80" # Pi-hole's web interface runs on port 80 internally
-      - homepage.group=Media Finders
+      - homepage.group=Media
       - homepage.name=AudioBookShelf
       - homepage.icon=abs.png
       - homepage.href=https://abs.local.imparham.in
