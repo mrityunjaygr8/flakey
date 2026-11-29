@@ -27,6 +27,13 @@
   # `arr` must be able to open the socket, hence the rex group membership.
   users.groups.rex.members = ["arr"];
 
+  # Rex starts every terminal workload as the service account, and it cannot
+  # switch to the connecting client's uid. The default `rex` system user has
+  # nologin as its shell, so terminals opened over this connection would only
+  # print "This account is currently not available" and exit. Run the server as
+  # the account that owns this host's work instead.
+  services.rex.user = "arr";
+
   # Expose each flake registry entry as a NIX_PATH entry (/etc/nix/path/<name>).
   # Entries registered by NixOS itself (e.g. 'nixpkgs') have no 'flake'
   # attribute, so fall back to the registry's path.
