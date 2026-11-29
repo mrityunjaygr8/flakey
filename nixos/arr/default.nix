@@ -34,6 +34,27 @@
   # the account that owns this host's work instead.
   services.rex.user = "arr";
 
+  # Terminals are started from the service environment, not from a login
+  # session, so they only inherit systemd's minimal default PATH (coreutils,
+  # findutils, ...). Bash starts with that, but fish's config -- and every
+  # program run in a terminal -- expects the login PATH that /etc/profile sets,
+  # including the home-manager profile and /run/current-system/sw/bin. Without
+  # it even `which` and fzf are "command not found" in a rex terminal. This has
+  # to target the unit directly: NixOS derives the unit's PATH from its `path`
+  # option, so setting services.rex.environment.PATH would only conflict with
+  # it (that option resolves priorities before the value reaches the unit).
+  systemd.services.rex.environment.PATH = lib.mkForce (
+    lib.concatStringsSep ":" [
+      "/run/wrappers/bin"
+      "${config.users.users.arr.home}/.nix-profile/bin"
+      "/nix/profile/bin"
+      "${config.users.users.arr.home}/.local/state/nix/profile/bin"
+      "/etc/profiles/per-user/arr/bin"
+      "/nix/var/nix/profiles/default/bin"
+      "/run/current-system/sw/bin"
+    ]
+  );
+
   # Expose each flake registry entry as a NIX_PATH entry (/etc/nix/path/<name>).
   # Entries registered by NixOS itself (e.g. 'nixpkgs') have no 'flake'
   # attribute, so fall back to the registry's path.
