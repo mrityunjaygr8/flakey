@@ -16,6 +16,7 @@
     ../../modules/nixos/nix-conf.nix
     ../../modules/nixos/k3s.nix
     ../../modules/nixos/rex.nix
+    ../../modules/nixos/tailscale.nix
     ./compose.nix
   ];
 
@@ -191,6 +192,11 @@
       ExecStart = "${pkgs.coreutils}/bin/sleep 45";
     };
   };
+
+  # tailscaled installs its own iptables/nft rules too, so let k3s's startup
+  # burst settle before it starts (same window docker-wait-for-k3s covers).
+  # Also keeps tailscaled from racing dockerd over shared chains at boot.
+  systemd.services.tailscaled.after = ["docker-wait-for-k3s.service"];
 
   # dockerd starts containers with `restart: unless-stopped` as soon as it is
   # up. If that happens before /mnt/media is mounted, those containers bind the

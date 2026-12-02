@@ -13,6 +13,7 @@
     ../../modules/nixos/nix-conf.nix
     ../../modules/nixos/sound.nix
     ../../modules/nixos/keebs.nix
+    ../../modules/nixos/tailscale.nix
   ];
   nixpkgs = {
     # You can add overlays here
@@ -93,6 +94,8 @@
   services.usbmuxd.enable = true;
   services.usbmuxd.user = "mgr8";
   services.usbmuxd.package = pkgs.usbmuxd2;
+
+  # Tailscale is enabled in ../../modules/nixos/tailscale.nix, imported above.
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
