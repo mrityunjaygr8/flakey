@@ -198,6 +198,17 @@
   # Also keeps tailscaled from racing dockerd over shared chains at boot.
   systemd.services.tailscaled.after = ["docker-wait-for-k3s.service"];
 
+  # The *.imparham.in wildcard (public DNS, plus pihole's explicit records)
+  # points at this host's LAN address, and tailnet devices that are not on the
+  # LAN cannot route 192.168.1.0/24. Advertise just this address so nginx on
+  # :443 -- which SNI-routes *.local.imparham.in to the docker Traefik and
+  # *.k8s.imparham.in to k3s -- is reachable from the tailnet. A /32 destined
+  # for this host is delivered locally, so no IP forwarding is involved and the
+  # rest of the LAN stays private; widen to 192.168.1.0/24 (and set
+  # useRoutingFeatures = "server" for forwarding) only if other LAN hosts
+  # should be reachable too.
+  services.tailscale.extraSetFlags = lib.mkAfter ["--advertise-routes=192.168.1.193/32"];
+
   # dockerd starts containers with `restart: unless-stopped` as soon as it is
   # up. If that happens before /mnt/media is mounted, those containers bind the
   # empty directory underneath the mount and never see the media disk until
