@@ -17,14 +17,25 @@
 # networking.firewall.checkReversePath to "loose", and services.tailscale
 # forces "loose" again for exit-node/subnet-route consumers.
 #
-# MagicDNS / split DNS: `--accept-dns` only works when /etc/resolv.conf is
-# managed by resolvconf or systemd-resolved. The NetworkManager hosts
-# (kharkanas, arr) would need
+# MagicDNS / split DNS: tailscaled applies the tailnet DNS config by writing
+# through resolvconf. That path is already in place here, so nothing extra is
+# needed: this nixpkgs defaults networking.resolvconf.enable to true, so
+# /etc/resolv.conf is owned by openresolv and NetworkManager runs with
+# rc-manager = "resolvconf"; services.tailscale then puts pkgs.openresolv on
+# tailscaled's unit PATH. `--accept-dns` defaults to true, so a joined node
+# gets `search <tailnet>.ts.net` and `nameserver 100.100.100.100` in
+# /etc/resolv.conf. Check with `tailscale dns status` or `getent hosts <host>`.
+#
+# The wiki's systemd-resolved route is only needed if resolvconf is disabled,
+# or if NetworkManager is switched to dns = "systemd-resolved":
 #
 #   services.resolved.enable = true;
 #   networking.networkmanager.dns = "systemd-resolved";
 #
-# which is left off here because it changes system-wide name resolution.
+# Containers pick up the host resolv.conf when they are *created*, so any
+# created before tailscale took over keep the old upstreams and cannot resolve
+# tailnet names. Recreate them (restart is not enough). k3s CoreDNS reads the
+# node resolv.conf once, so rollout-restart it after enabling tailscale.
 {
   lib,
   config,
@@ -41,6 +52,18 @@
     useRoutingFeatures = lib.mkDefault "none";
 
     openFirewall = true;
+
+    # Applied by the module's tailscaled-set oneshot on every boot, so these
+    # survive a rebuild without a manual `tailscale set`. A host appends to this
+    # list with `services.tailscale.extraSetFlags = lib.mkAfter [ ... ];` -- the
+    # priorities have to match for list merging to happen, so do not wrap this
+    # in mkDefault: a plain host definition would then discard it.
+    #
+    #   --accept-routes  honour subnet routes advertised by another node (arr
+    #                    advertises its LAN address, see nixos/arr/default.nix)
+    #   --ssh            Tailscale SSH on the tailnet IP (governed by the
+    #                    tailnet SSH ACL, not services.openssh)
+    extraSetFlags = ["--accept-routes" "--ssh"];
   };
 
   # Accept tunnel traffic. Required wherever networking.firewall.enable is
