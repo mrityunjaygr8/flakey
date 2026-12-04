@@ -7,4 +7,9 @@
   imports = [inputs.rex.nixosModules.default];
 
   services.rex.enable = true;
+
+  # The system service runs as its own account, so it cannot read a user's
+  # ~/.config/rex/init.lua. Point it at the same repository file instead; the
+  # store path is world-readable.
+  services.rex.environment.REX_CONFIG = "${../../config/rex/init.lua}";
 }

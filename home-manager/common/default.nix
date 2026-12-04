@@ -10,6 +10,7 @@
 }: {
   imports = [
     ./shell-stuff
+    ../../modules/home-manager/rex.nix
   ];
   home.packages = with pkgs; [
     python3

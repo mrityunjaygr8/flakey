@@ -7,9 +7,26 @@ local ss = require("smart-splits")
 
 ssw.setup({})
 
+-- Rex panes have no Neovim plugin, so ask the `rex` CLI to move focus when
+-- Neovim hits its own edge. The WezTerm backend's detect() is false outside
+-- WezTerm, so this one takes over inside Rex.
+local rex = {
+	name = "rex",
+	protocol_version = "3.0.0",
+	detect = function()
+		return vim.env.REX_BLOCK ~= nil and #vim.env.REX_BLOCK > 0
+	end,
+	move = function(direction)
+		local ok, result = pcall(function()
+			return vim.system({ "rex", "focus", direction }, { text = true }):wait()
+		end)
+		return ok and result.code == 0
+	end,
+}
+
 ss.setup({
 	mux = {
-		backend = "smart-splits-backend-wezterm",
+		backend = { "smart-splits-backend-wezterm", rex },
 	},
 })
 

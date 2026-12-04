@@ -35,6 +35,7 @@ in {
     ../../modules/home-manager/mango.nix
     ../../modules/home-manager/opencode.nix
     ../../modules/home-manager/pi.nix
+    ../../modules/home-manager/rex-rune.nix
     ../../modules/home-manager/sops.nix
   ];
 
@@ -87,7 +88,6 @@ in {
     # inputs.iloader.packages.${pkgs.system}.default
     # jetbrains.idea-community-bin
     typst
-    inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.rex-rune
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop
     beamMinimal28Packages.elixir
     bottom
@@ -333,6 +333,7 @@ in {
   ];
   home.sessionVariables = {
     EDITOR = "nvim";
+    TERMINAL = "rex-rune";
   };
 
   # services.gpg-agent = {
@@ -361,23 +362,23 @@ in {
           ServerAliveInterval = 30;
           StrictHostKeyChecking = "accept-new";
         };
-        # NixOS LAN box (k3s control-plane node)
-        arr = {
-          HostName = "192.168.1.193";
-          User = "arr";
-          ServerAliveInterval = 30;
-          StrictHostKeyChecking = "accept-new";
-        };
-        # Same box, but with a dedicated key so tools that shell out to ssh
-        # (rex) work without the desktop agent. The key is only offered here.
-        arr-rex = {
-          HostName = "192.168.1.193";
-          User = "arr";
-          IdentityFile = "~/.ssh/id_ed25519_rex";
-          IdentitiesOnly = true;
-          ServerAliveInterval = 30;
-          StrictHostKeyChecking = "accept-new";
-        };
+        # # NixOS LAN box (k3s control-plane node)
+        # arr = {
+        #   HostName = "192.168.1.193";
+        #   User = "arr";
+        #   ServerAliveInterval = 30;
+        #   StrictHostKeyChecking = "accept-new";
+        # };
+        # # Same box, but with a dedicated key so tools that shell out to ssh
+        # # (rex) work without the desktop agent. The key is only offered here.
+        # arr-rex = {
+        #   HostName = "192.168.1.193";
+        #   User = "arr";
+        #   IdentityFile = "~/.ssh/id_ed25519_rex";
+        #   IdentitiesOnly = true;
+        #   ServerAliveInterval = 30;
+        #   StrictHostKeyChecking = "accept-new";
+        # };
       };
     };
 

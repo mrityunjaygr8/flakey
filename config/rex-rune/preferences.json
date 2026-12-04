@@ -1,0 +1,18 @@
+{
+  "font_family": "Lilex Nerd Font Mono",
+  "font_size": 16,
+  "notifications": {
+    "show_in_tabs": true,
+    "system_notifications": true,
+    "play_sounds": true,
+    "working": false,
+    "blocked": true,
+    "error": true,
+    "done": true,
+    "program_messages": true
+  },
+  "updates": {
+    "check": false,
+    "install_automatically": false
+  }
+}
