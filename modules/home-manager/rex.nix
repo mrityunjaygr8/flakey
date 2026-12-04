@@ -13,9 +13,12 @@
   xdg.configFile."rex/init.lua".source = ../../config/rex/init.lua;
 
   # A running user server keeps the old keymap until it reloads. Do not start
-  # one during activation; the next rex command still autostarts with the file.
+  # one during activation: with socket activation, any connection would pull
+  # the server in, so only reload when it is already running.
   home.activation.rexConfigReload = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    ${inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex}/bin/rex \
-      --autostart=false config reload >/dev/null 2>&1 || true
+    if ${pkgs.systemd}/bin/systemctl --user is-active --quiet rex.service; then
+      ${inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex}/bin/rex \
+        --autostart=false config reload >/dev/null 2>&1 || true
+    fi
   '';
 }

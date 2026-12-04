@@ -112,6 +112,9 @@
       # Be sure to change it (using passwd) after rebooting!
       initialPassword = "password";
       isNormalUser = true;
+      # Keep the systemd user manager, and Rex's personal server socket, alive
+      # while logged out. The server itself still starts on first connection.
+      linger = true;
       openssh.authorizedKeys.keys = [
         # TODO: Add your SSH public key(s) here, if you plan on using SSH to connect
       ];

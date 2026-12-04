@@ -127,7 +127,9 @@ rex.action({
           {
             layout = rex.layout.block({
               flavor = "com.superlogical.terminal.shell",
-              options = { cwd = dir },
+              -- The server creates this session itself, so it would otherwise
+              -- use the service account's login shell (bash).
+              options = { cwd = dir, shell = "fish" },
             }),
           },
         },
