@@ -362,7 +362,7 @@ in {
         };
         # VLCM GPU spot instance (private; reached through the bastion)
         spot = {
-          HostName = "10.20.1.150";
+          HostName = "10.20.1.116";
           User = "ubuntu";
           IdentityFile = "~/.ssh/vlcm-acecloud.pem";
           ProxyJump = "bastion";
