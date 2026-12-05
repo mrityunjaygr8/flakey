@@ -76,7 +76,16 @@
   # Managed by this module instead of the NixOS system service. The user server
   # owns /run/user/<uid>/rex/server.sock, which Rex Rune uses; point it at the
   # persistent agent and start the agent first.
-  programs.ssh.enable = true;
+  #
+  # Tailscale authenticates tailnet nodes before ssh runs, so accept their host
+  # keys on first use. Rex connects over ssh non-interactively and cannot answer
+  # the host-key prompt.
+  programs.ssh = {
+    enable = true;
+    settings."*.tail07cfb.ts.net" = {
+      StrictHostKeyChecking = "accept-new";
+    };
+  };
 
   services.rex = {
     enable = true;

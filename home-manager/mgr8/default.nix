@@ -345,6 +345,13 @@ in {
       enable = true;
       enableDefaultConfig = false;
       settings = {
+        # Tailscale authenticates tailnet nodes before ssh runs, so accept
+        # their host keys on first use. Rex reaches the other machines over
+        # ssh non-interactively and cannot answer the host-key prompt; without
+        # this it fails on any host that has not already stored the FQDN.
+        "*.tail07cfb.ts.net" = {
+          StrictHostKeyChecking = "accept-new";
+        };
         # AceCloud Mumbai bastion (public entry point)
         bastion = {
           HostName = "103.189.172.248";
