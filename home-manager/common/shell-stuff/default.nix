@@ -343,6 +343,25 @@ in {
 
       '';
     };
+    # bash stays the login shell (ssh one-liners, scp, scripts), but an
+    # interactive bash hands off to fish. This catches the shells Rex starts on
+    # restore, which ignore the pane's fish setting, and the shell a pane falls
+    # back to after a resumed program exits.
+    bash = {
+      enable = true;
+      initExtra = lib.mkBefore ''
+        # Skip `bash -c` (Rex runs resumed programs through `bash -ilc`), nix
+        # shells, and a bash started from fish on purpose.
+        if [[ -z ''${BASH_EXECUTION_STRING-} && -z ''${IN_NIX_SHELL-} ]] &&
+          [[ $(${pkgs.procps}/bin/ps -o comm= -p "$PPID") != fish ]]; then
+          if shopt -q login_shell; then
+            exec ${pkgs.fish}/bin/fish --login
+          else
+            exec ${pkgs.fish}/bin/fish
+          fi
+        fi
+      '';
+    };
     fish = {
       enable = true;
       plugins = [

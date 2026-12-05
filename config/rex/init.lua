@@ -175,3 +175,61 @@ rex.action({
 })
 
 rex.bind("ctrl+shift+s", "sesh")
+
+-- Program Resume: after a restart (reboot, server restart), Rex starts these
+-- programs again in their pane and directory instead of a bare shell. Rex
+-- only ships rules for AI agents that report themselves; `detect = true`
+-- lets it recognise the foreground program from its command line. A rule
+-- matches only the exact argument shape it names, plus the flags it lists,
+-- so anything else still comes back as a shell. Check with `rex config check`.
+local any = rex.match.any
+local function resume(name, rule)
+  rule.detect = true
+  rex.set("resume.trust." .. name, rule)
+end
+
+-- Editors and TUIs. nvim with no file, or one or two paths.
+resume("nvim", { command = { "nvim" } })
+resume("nvim_1", { command = { "nvim", any } })
+resume("nvim_2", { command = { "nvim", any, any } })
+resume("lazygit", { command = { "lazygit" } })
+resume("lazydocker", { command = { "lazydocker" } })
+resume("btm", { command = { "btm" } })
+resume("bat", {
+  command = { "bat", any },
+  flags = {
+    ["-p"] = "keep", ["--plain"] = "keep",
+    ["-l"] = { action = "keep", values = 1 }, ["--language"] = { action = "keep", values = 1 },
+    ["--paging"] = { action = "keep", values = 1 },
+  },
+})
+
+-- Agents reopen the directory's last session instead of a blank one. op's
+-- binary rewrites its argv to the wrapped store path, so match that name.
+local agent_flags = { ["-c"] = "drop", ["--continue"] = "drop" }
+resume("op", { command = { ".opencode2-wrapped_" }, flags = agent_flags, run = { "op", "--continue" } })
+resume("pi", { command = { "pi" }, flags = agent_flags, run = { "pi", "--continue" } })
+
+-- Dev servers and workers.
+resume("pnpm_dev", { command = { "pnpm", "dev" } })
+resume("pnpm_run_dev", { command = { "pnpm", "run", "dev" } })
+
+local function value_flags(names)
+  local flags = {}
+  for _, name in ipairs(names) do
+    flags[name] = { action = "keep", values = 1 }
+  end
+  return flags
+end
+
+local uv_flags = value_flags({ "--env-file" })
+resume("runserver", { command = { "uv", "run", "manage.py", "runserver" }, flags = uv_flags })
+resume("runserver_addr", { command = { "uv", "run", "manage.py", "runserver", any }, flags = uv_flags })
+
+local celery_flags = value_flags({
+  "--env-file", "-A", "--app", "-l", "--loglevel", "-Q", "--queues",
+  "-c", "--concurrency", "-P", "--pool",
+})
+celery_flags["-B"] = "keep"
+celery_flags["--beat"] = "keep"
+resume("celery", { command = { "uv", "run", "celery", any }, flags = celery_flags })
