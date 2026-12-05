@@ -4,6 +4,36 @@
 -- client. Client defaults sit below this layer; a shortcut recorded in Rex
 -- Rune's Settings still wins over it.
 
+-- Hosts shared with every Rex Rune client. The local server reports these in
+-- hosts.list, and Rune syncs them read-only when sync_shared_hosts is on. Each
+-- machine omits its own record: Rune already has that machine as its local
+-- Unix host, and a second tailnet record would duplicate the label.
+local function current_host()
+  local file = io.open("/etc/hostname", "r")
+  if file then
+    local name = (file:read("*l") or ""):gsub("%s+$", "")
+    file:close()
+    return name
+  end
+  return (os.getenv("HOSTNAME") or ""):gsub("%s+$", "")
+end
+
+local me = current_host()
+local tailnet_hosts = {
+  ["black-coral"] = "ssh://mgr8@black-coral.tail07cfb.ts.net",
+  ["kharkanas"] = "ssh://mgr8@kharkanas.tail07cfb.ts.net",
+  ["arr"] = "ssh://arr@arr.tail07cfb.ts.net",
+}
+
+for label, endpoint in pairs(tailnet_hosts) do
+  if label ~= me then
+    rex.host({
+      label = label,
+      endpoints = { endpoint },
+    })
+  end
+end
+
 -- Panes: the smart-splits-nvim WezTerm plugin's bindings. h/j/k/l mean
 -- left/down/up/right; Ctrl moves focus and Ctrl+Shift resizes. As in WezTerm,
 -- forward the focus chord to Neovim when it owns the pane so its own split
