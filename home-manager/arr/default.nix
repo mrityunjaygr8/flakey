@@ -57,6 +57,22 @@
   # Nicely reload system units when changing configs
   systemd.user.startServices = "sd-switch";
 
+  # The arr Rex server is a system service, so it cannot inherit an SSH agent
+  # from an interactive login. This user service provides a stable socket that
+  # nixos/arr/default.nix points the Rex server at. It starts empty; unlock it
+  # once per boot with `ssh-add ~/.ssh/id_rsa` in a Rex terminal.
+  systemd.user.services.ssh-agent-rex = {
+    Unit = {
+      Description = "SSH agent for Rex terminals";
+    };
+    Service = {
+      ExecStart = "${pkgs.openssh}/bin/ssh-agent -D -a %t/ssh-agent.sock";
+      Restart = "on-failure";
+      RestartSec = "2s";
+    };
+    Install.WantedBy = ["default.target"];
+  };
+
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   home.stateVersion = "23.05";
 }

@@ -35,6 +35,14 @@
   # the account that owns this host's work instead.
   services.rex.user = "arr";
 
+  # Keep the systemd user manager, and the ssh-agent-rex user service, running
+  # at boot so Rex terminals on arr have an agent without an interactive login.
+  users.users.arr.linger = true;
+
+  # The Rex system service cannot inherit an agent from a login session. Use the
+  # stable socket created by the ssh-agent-rex user service instead.
+  services.rex.environment.SSH_AUTH_SOCK = "/run/user/${toString config.users.users.arr.uid}/ssh-agent.sock";
+
   # Terminals are started from the service environment, not from a login
   # session, so they only inherit systemd's minimal default PATH (coreutils,
   # findutils, ...). Bash starts with that, but fish's config -- and every
@@ -136,6 +144,9 @@
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.arr = {
     isNormalUser = true;
+    # Pin the UID so the Rex SSH agent socket path in the system service
+    # matches the path the ssh-agent-rex user service uses (%t).
+    uid = 1000;
     extraGroups = ["wheel" "docker"]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
     ];
