@@ -15,54 +15,18 @@
 
     ../../modules/nixos/nix-conf.nix
     ../../modules/nixos/k3s.nix
-    ../../modules/nixos/rex.nix
     ../../modules/nixos/tailscale.nix
     ./compose.nix
   ];
 
-  # rex server: unix socket only (/run/rex/server.sock), like kharkanas. Access
-  # from another machine uses rex's own ssh transport, which needs no TCP
-  # listener and no anonymous access:
-  #   rex hosts add arr ssh://arr
-  #   rex -S arr whoami          # or: rex-rune --endpoint arr
-  # `arr` must be able to open the socket, hence the rex group membership.
-  users.groups.rex.members = ["arr"];
-
-  # Rex starts every terminal workload as the service account, and it cannot
-  # switch to the connecting client's uid. The default `rex` system user has
-  # nologin as its shell, so terminals opened over this connection would only
-  # print "This account is currently not available" and exit. Run the server as
-  # the account that owns this host's work instead.
-  services.rex.user = "arr";
-
+  # Rex on arr runs as the managed user service from home-manager/arr, at
+  # /run/user/<uid>/rex/server.sock. Do not also enable the NixOS system service:
+  # it would take the separate /run/rex/server.sock and shadow the user server
+  # that Rex Rune uses.
+  #
   # Keep the systemd user manager, and the ssh-agent-rex user service, running
-  # at boot so Rex terminals on arr have an agent without an interactive login.
+  # at boot so Rex terminals have an agent without an interactive login.
   users.users.arr.linger = true;
-
-  # The Rex system service cannot inherit an agent from a login session. Use the
-  # stable socket created by the ssh-agent-rex user service instead.
-  services.rex.environment.SSH_AUTH_SOCK = "/run/user/${toString config.users.users.arr.uid}/ssh-agent.sock";
-
-  # Terminals are started from the service environment, not from a login
-  # session, so they only inherit systemd's minimal default PATH (coreutils,
-  # findutils, ...). Bash starts with that, but fish's config -- and every
-  # program run in a terminal -- expects the login PATH that /etc/profile sets,
-  # including the home-manager profile and /run/current-system/sw/bin. Without
-  # it even `which` and fzf are "command not found" in a rex terminal. This has
-  # to target the unit directly: NixOS derives the unit's PATH from its `path`
-  # option, so setting services.rex.environment.PATH would only conflict with
-  # it (that option resolves priorities before the value reaches the unit).
-  systemd.services.rex.environment.PATH = lib.mkForce (
-    lib.concatStringsSep ":" [
-      "/run/wrappers/bin"
-      "${config.users.users.arr.home}/.nix-profile/bin"
-      "/nix/profile/bin"
-      "${config.users.users.arr.home}/.local/state/nix/profile/bin"
-      "/etc/profiles/per-user/arr/bin"
-      "/nix/var/nix/profiles/default/bin"
-      "/run/current-system/sw/bin"
-    ]
-  );
 
   # Expose each flake registry entry as a NIX_PATH entry (/etc/nix/path/<name>).
   # Entries registered by NixOS itself (e.g. 'nixpkgs') have no 'flake'

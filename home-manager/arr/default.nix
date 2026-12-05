@@ -73,9 +73,11 @@
     Install.WantedBy = ["default.target"];
   };
 
-  # The user server owns /run/user/<uid>/rex/server.sock, which Rex Rune uses
-  # before the NixOS system service at /run/rex/server.sock. Point it at the
+  # Managed by this module instead of the NixOS system service. The user server
+  # owns /run/user/<uid>/rex/server.sock, which Rex Rune uses; point it at the
   # persistent agent and start the agent first.
+  programs.ssh.enable = true;
+
   services.rex = {
     enable = true;
     environment.SSH_AUTH_SOCK = "/run/user/1000/ssh-agent.sock";
