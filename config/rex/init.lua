@@ -23,6 +23,8 @@ local tailnet_hosts = {
   ["black-coral"] = "ssh://mgr8@black-coral.tail07cfb.ts.net",
   ["kharkanas"] = "ssh://mgr8@kharkanas.tail07cfb.ts.net",
   ["arr"] = "ssh://arr@arr.tail07cfb.ts.net",
+  ["vlcm-bastion"] = "ssh://ubuntu@vlcm-bastion.tail07cfb.ts.net",
+  ["inference-pro4500"] = "ssh://ubuntu@inference-pro4500.tail07cfb.ts.net",
 }
 
 for label, endpoint in pairs(tailnet_hosts) do

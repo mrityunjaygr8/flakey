@@ -360,7 +360,8 @@ in {
           ServerAliveInterval = 30;
           StrictHostKeyChecking = "accept-new";
         };
-        # VLCM GPU spot instance (private; reached through the bastion)
+        # VLCM app instance (Pro 4500; private; reached through the bastion or
+        # the tailnet).
         spot = {
           HostName = "10.20.1.116";
           User = "ubuntu";
