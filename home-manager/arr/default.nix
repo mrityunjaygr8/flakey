@@ -20,6 +20,7 @@
     # ./nvim.nix
     ../common
     ../../modules/home-manager/sops.nix
+    inputs.rex.homeManagerModules.default
   ];
 
   nixpkgs = {
@@ -57,10 +58,9 @@
   # Nicely reload system units when changing configs
   systemd.user.startServices = "sd-switch";
 
-  # The arr Rex server is a system service, so it cannot inherit an SSH agent
-  # from an interactive login. This user service provides a stable socket that
-  # nixos/arr/default.nix points the Rex server at. It starts empty; unlock it
-  # once per boot with `ssh-add ~/.ssh/id_rsa` in a Rex terminal.
+  # The arr Rex server is a user service, so it can use the same stable agent
+  # socket as the terminals. It starts empty; unlock it once per boot with
+  # `ssh-add ~/.ssh/id_rsa` in a Rex terminal.
   systemd.user.services.ssh-agent-rex = {
     Unit = {
       Description = "SSH agent for Rex terminals";
@@ -71,6 +71,21 @@
       RestartSec = "2s";
     };
     Install.WantedBy = ["default.target"];
+  };
+
+  # The user server owns /run/user/<uid>/rex/server.sock, which Rex Rune uses
+  # before the NixOS system service at /run/rex/server.sock. Point it at the
+  # persistent agent and start the agent first.
+  services.rex = {
+    enable = true;
+    environment.SSH_AUTH_SOCK = "/run/user/1000/ssh-agent.sock";
+  };
+
+  systemd.user.services.rex = {
+    Unit = {
+      After = ["ssh-agent-rex.service"];
+      Wants = ["ssh-agent-rex.service"];
+    };
   };
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
