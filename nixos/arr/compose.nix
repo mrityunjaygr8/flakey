@@ -12,14 +12,33 @@
 }: let
   projectDir = "/home/arr/arr";
 
-  # The compose file is generated so the traefik dynamic config can be referenced
-  # by its store path: a change to that file then changes the compose config and
-  # `up -d` recreates traefik (a bind mount of /etc/... would keep the old
-  # inode and silently serve the previous file).
+  # qBittorrent policy (excluded executables, seed limits) applied before the
+  # daemon starts via the linuxserver /custom-cont-init.d hook. It is mounted
+  # from the store so a change is a compose change, and `up -d` recreates the
+  # container with the new script instead of keeping the old bind-mount inode.
+  # writeTextFile (not writeShellScript) keeps the script's own `#!/bin/sh`:
+  # the store bash in a Nix-generated shebang does not exist in the container.
+  qbittorrent-init = pkgs.writeTextFile {
+    name = "arr-qbittorrent-init";
+    text = builtins.readFile ./compose/qbittorrent-init.sh;
+    executable = true;
+  };
+
+  # The compose file is generated so the traefik dynamic config and the
+  # qBittorrent policy script can be referenced by their store paths: a change
+  # to either file then changes the compose config and `up -d` recreates the
+  # affected container (a bind mount of /etc/... would keep the old inode and
+  # silently serve the previous file).
   composeFile = pkgs.writeText "arr-docker-compose.yml" (
     lib.replaceStrings
-    ["/etc/arr/traefik-dynamic/hook.yml"]
-    ["${./compose/traefik-hook.yml}"]
+    [
+      "/etc/arr/traefik-dynamic/hook.yml"
+      "/etc/arr/qbittorrent-init.sh"
+    ]
+    [
+      "${./compose/traefik-hook.yml}"
+      "${qbittorrent-init}"
+    ]
     (builtins.readFile ./compose/docker-compose.yml)
   );
 

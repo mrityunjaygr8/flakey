@@ -315,6 +315,7 @@ services:
     volumes:
       - ./config/qbittorrent/:/config
       - /mnt/media/data/:/data #optional
+      - /etc/arr/qbittorrent-init.sh:/custom-cont-init.d/10-arr-settings.sh:ro
     ports:
       - 10913:10913
       - 10913:10913/udp
