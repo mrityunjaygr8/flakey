@@ -35,6 +35,14 @@
         "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       ];
+      # rex-rune ships prebuilt packages to its own public Cachix. Without it,
+      # every rex-rune bump builds Rune, Ghostty and the whole Rust tree from
+      # source. The cache only hits while the input keeps its own nixpkgs pin,
+      # so do not add `inputs.rex-rune.inputs.nixpkgs.follows = "nixpkgs"`.
+      extra-substituters = ["https://rex-rune.cachix.org"];
+      extra-trusted-public-keys = [
+        "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
+      ];
     };
     gc = {
       automatic = true;
