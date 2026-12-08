@@ -1,0 +1,8 @@
+{
+  "shortcuts": [
+    {"keys": "ctrl+alt+s", "action": "session.switch"},
+    {"keys": "ctrl+alt+h", "action": "client.host.switch"},
+    {"keys": "ctrl+alt+j", "action": "session.next"},
+    {"keys": "ctrl+alt+k", "action": "session.previous"}
+  ]
+}

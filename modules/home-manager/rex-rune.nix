@@ -11,6 +11,12 @@
     inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.rex-rune
   ];
 
+  # Client-side keymap layer, above the server's init.lua and below shortcuts
+  # recorded in Settings. Ctrl+K stays pane-focus in init.lua; these add
+  # cross-host switching without shadowing it. The app never writes this file,
+  # so a store symlink is safe.
+  xdg.configFile."rex-rune/shortcuts.json".source = ../../config/rex-rune/shortcuts.json;
+
   # Rex Rune only attaches; it never starts a missing personal server. Socket
   # activation gives the first connection a server to talk to, so attaching
   # after a reboot does not require `rex ls` first. The socket is started at
