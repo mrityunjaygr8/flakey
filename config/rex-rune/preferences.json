@@ -1,6 +1,8 @@
 {
   "font_family": "Lilex Nerd Font Mono",
   "font_size": 16,
+  "chrome_theme": "catppuccin_mocha",
+  "terminal_theme": "follow_chrome",
   "notifications": {
     "show_in_tabs": true,
     "system_notifications": true,

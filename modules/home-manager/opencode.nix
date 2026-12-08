@@ -2,6 +2,7 @@
   pkgs,
   inputs,
   config,
+  lib,
   ...
 }: {
   programs.opencode = {
@@ -39,6 +40,23 @@
     source = ./opencode/plugins/wezterm-agent-alert;
     recursive = true;
   };
+
+  # OpenCode v2 keeps TUI settings (theme, keybinds, scroll) in cli.json and
+  # rewrites that file itself, so merge only the theme into it on activation
+  # instead of symlinking a store file the app could not save back to. The
+  # other keys stay as OpenCode left them.
+  home.activation.opencodeTheme = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    cli="$HOME/.config/opencode/cli.json"
+    mkdir -p "$(dirname "$cli")"
+    tmp="$(mktemp "$cli.XXXXXX")"
+    if [ -s "$cli" ]; then
+      ${pkgs.jq}/bin/jq '.theme = {name: "catppuccin"}' "$cli" > "$tmp"
+    else
+      ${pkgs.jq}/bin/jq -n \
+        '{ "$schema": "https://opencode.ai/v2/cli.json", theme: { name: "catppuccin" } }' > "$tmp"
+    fi
+    mv "$tmp" "$cli"
+  '';
 
   programs.mcp = {
     enable = true;

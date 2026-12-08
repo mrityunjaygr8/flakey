@@ -141,7 +141,7 @@ in {
     bat = {
       enable = true;
       config = {
-        theme = "Nord";
+        theme = "Catppuccin Mocha";
       };
     };
     neovim = {
@@ -429,7 +429,7 @@ in {
         # http://fishshell.com/docs/current/index.html#variables-color
         set fish_color_autosuggestion brblack
 
-        fish_config theme choose "ayu Mirage"
+        fish_config theme choose "Catppuccin Mocha"
         set -Ux GIT_ASKPASS ""
         set VIRTUALFISH_PYTHON_EXEC $(which python)
         set FLAKE $HOME/flakey

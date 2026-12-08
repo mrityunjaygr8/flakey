@@ -1,5 +1,5 @@
-vim.pack.add({ "https://github.com/shatur/neovim-ayu" })
-require("ayu").setup({
-	mirage = true,
+vim.pack.add({ "https://github.com/catppuccin/nvim" })
+require("catppuccin").setup({
+	flavour = "mocha",
 })
-vim.cmd("colorscheme ayu")
+vim.cmd("colorscheme catppuccin")
