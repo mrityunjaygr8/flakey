@@ -145,7 +145,6 @@ in {
     unzip
     go
     # pika-backup
-    firefox
     # pnpm_8
     yarn
     # pnpm_9
@@ -165,6 +164,34 @@ in {
     nerd-fonts.lilex
     ioskeley-mono.term-nf
   ];
+
+  programs.firefox = {
+    enable = true;
+
+    # Keep Firefox's existing profile location (~/.mozilla/firefox).
+    configPath = ".mozilla/firefox";
+
+    # Firefox's SearchEngines policy injects these at runtime, so the existing
+    # profile (bookmarks, logins) stays untouched.
+    policies.SearchEngines = {
+      Default = "Google";
+
+      Add = [
+        {
+          Name = "Nix Packages";
+          URLTemplate = "https://search.nixos.org/packages?channel=unstable&query={searchTerms}";
+          Alias = "np";
+        }
+        {
+          Name = "NixOS Wiki";
+          URLTemplate = "https://wiki.nixos.org/w/index.php?search={searchTerms}";
+          Alias = "nw";
+        }
+      ];
+
+      Remove = ["Bing"];
+    };
+  };
 
   programs.zed-editor = {
     enable = true;
