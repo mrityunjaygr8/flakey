@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }: let
@@ -49,6 +50,49 @@
   lockCommand = "${dmsPackage}/bin/dms ipc call lock lock";
   clipboardHistoryLaunch = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store &";
   shellLaunch = "${dmsPackage}/bin/dms run";
+  # Single canonical wallpaper folder for every machine. The images themselves
+  # stay local; DMS only needs the active wallpaper to live inside this folder
+  # so its browser and next/prev cycling stay rooted here.
+  wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
+  dmsWallpaperInit = pkgs.writeShellScriptBin "dms-wallpaper-init" ''
+    set -euo pipefail
+
+    WALLPAPER_DIR=${lib.escapeShellArg wallpaperDir}
+    DMS=${lib.escapeShellArg "${dmsPackage}/bin/dms"}
+    FD=${lib.escapeShellArg "${pkgs.fd}/bin/fd"}
+    SHUF=${lib.escapeShellArg "${pkgs.coreutils}/bin/shuf"}
+    SLEEP=${lib.escapeShellArg "${pkgs.coreutils}/bin/sleep"}
+    TIMEOUT=${lib.escapeShellArg "${pkgs.coreutils}/bin/timeout"}
+    MKDIR=${lib.escapeShellArg "${pkgs.coreutils}/bin/mkdir"}
+
+    "$MKDIR" -p "$WALLPAPER_DIR"
+
+    # Mango starts DMS from autostart_sh; wait for its IPC socket.
+    current=""
+    for _ in {1..40}; do
+      if current=$("$TIMEOUT" 2 "$DMS" ipc call wallpaper get 2>/dev/null); then
+        break
+      fi
+      "$SLEEP" 0.5
+    done
+
+    # Keep an existing choice that already lives in the shared folder.
+    case "$current" in
+      "$WALLPAPER_DIR"/*) exit 0 ;;
+    esac
+
+    # Pick any file type DMS can render as a wallpaper.
+    file=$("$FD" --type f \
+      --extension jpg --extension jpeg --extension png --extension bmp \
+      --extension gif --extension webp --extension jxl --extension avif \
+      --extension heif --extension exr --extension svg \
+      --extension mp4 --extension webm --extension mkv --extension mov \
+      --extension m4v --extension avi \
+      . "$WALLPAPER_DIR" | "$SHUF" -n 1 || true)
+
+    [ -n "$file" ] || exit 0
+    "$DMS" ipc call wallpaper set "$file" >/dev/null || true
+  '';
 in {
   imports = [
     inputs.mangowm.hmModules.mango
@@ -150,6 +194,7 @@ in {
     autostart_sh = ''
       ${clipboardHistoryLaunch}
       ${shellLaunch} &
+      ${dmsWallpaperInit}/bin/dms-wallpaper-init &
     '';
   };
 
@@ -186,6 +231,7 @@ in {
 
   home.packages = with pkgs; [
     cliphist
+    dmsWallpaperInit
     quickshell
     rose-pine-cursor
     wl-clipboard

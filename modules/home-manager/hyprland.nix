@@ -2,7 +2,6 @@
   inputs,
   lib,
   pkgs,
-  config,
   ...
 }: let
   fixedSizeFloatScript = pkgs.writeShellScriptBin "fixed-size-float" ''
@@ -18,45 +17,6 @@
     hyprctl dispatch resizewindowpixel exact $WIDTH $HEIGHT,address:$ADDR
     hyprctl dispatch centerwindow address:0x$ADDR
   '';
-  wallpaperScript = pkgs.writeShellScriptBin "random-wallpaper" ''
-    #!/usr/bin/env bash
-    set -o pipefail
-    set -eux
-
-    # --- A BIT OF SETUP ---
-    # Get the necessary binaries from the Nix store. This makes the script portable
-    # and independent of the user's PATH.
-    AWWW="${pkgs.awww}/bin/awww"
-    FIND="${pkgs.fd}/bin/fd"
-    SHUF="${pkgs.coreutils}/bin/shuf"
-
-    # --- USER CONFIGURATION ---
-    # Directory containing your wallpapers.
-    # IMPORTANT: Use the full path to your home directory.
-    WALLPAPER_DIR="${config.home.homeDirectory}/Pictures/Wallpapers"
-
-    # --- SCRIPT LOGIC ---
-    if [ ! -d "$WALLPAPER_DIR" ]; then
-      echo "Error: Wallpaper directory not found at $WALLPAPER_DIR"
-      exit 1
-    fi
-
-    # Select a random wallpaper
-    RANDOM_WALLPAPER=$($FIND --type f . "$WALLPAPER_DIR"  | $SHUF -n 1)
-
-    if [ -z "$RANDOM_WALLPAPER" ]; then
-      echo "No wallpapers found in $WALLPAPER_DIR"
-      exit 1
-    fi
-
-    # Set the wallpaper using awww with a random transition
-    # awww needs a running Wayland compositor and the awww-daemon (awww init)
-    # The command will fail if it cannot connect to the daemon.
-    $AWWW img "$RANDOM_WALLPAPER" \
-        --transition-type "any" \
-        --transition-duration 0.7
-
-  '';
 in {
   # imports = [
   #   inputs.sherlock.homeModules.default
@@ -64,7 +24,6 @@ in {
   programs.kitty.enable = true; # required for the default Hyprland config
   home.packages = with pkgs; [
     inputs.hyprquickframe.packages.${pkgs.stdenv.hostPlatform.system}.default
-    wallpaperScript
     brightnessctl
     walker
     pipewire
@@ -72,8 +31,6 @@ in {
     pulseaudio # used for hyprpanel screen record script
     wireplumber
     fastfetch
-    awww
-    fd
     rose-pine-hyprcursor
     hyprcursor
     nwg-look
@@ -93,33 +50,6 @@ in {
           home = true;
         }
       ];
-    };
-  };
-  systemd.user.services.wallpaper-changer = {
-    Unit = {
-      Description = "Change wallpaper periodically";
-      PartOf = ["hyprland-session.target"];
-    };
-    Service = {
-      Type = "oneshot";
-      # This points to the script we defined above in the `let` block.
-      ExecStart = "${wallpaperScript}/bin/random-wallpaper";
-    };
-  };
-  systemd.user.timers.wallpaper-changer = {
-    Unit = {
-      Description = "Timer for changing wallpaper";
-      PartOf = ["hyprland-session.target"];
-    };
-    Timer = {
-      # Run 1 second after boot/login
-      OnBootSec = "1seconds";
-      # Run every 2 minutes thereafter
-      OnUnitActiveSec = "2min";
-      Unit = "wallpaper-changer.service";
-    };
-    Install = {
-      WantedBy = ["hyprland-session.target"];
     };
   };
   services.hypridle = {
@@ -261,7 +191,6 @@ in {
         content =
           builtins.readFile ../../config/hyprland/default.lua
           + ''
-            hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("${wallpaperScript}/bin/random-wallpaper"))
             hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("${fixedSizeFloatScript}/bin/fixed-size-float"))
           '';
       };
