@@ -492,10 +492,10 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797312053,
-        "narHash": "sha256-oIIdO/SezT1q8NPE7iq+4IPZpt+m6nRCRwCw1UOaGIc=",
+        "lastModified": 1797312813,
+        "narHash": "sha256-CjqEu0gIv+z49nI+tZYFi3BCu+1GarNMlK4BmzIU6Sw=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3290.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3291.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -508,16 +508,16 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1796637351,
-        "narHash": "sha256-yKBfQYj+rhamv4laZN3ypcFbKARMc3YUq+f3W1hXBPw=",
+        "lastModified": 1797284852,
+        "narHash": "sha256-06FwY32VvErdijLjdoTuKyXTSyrWVEL6z50UsAMXcRE=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "59d37c34ede864c5adce9afb396779a99c30e5fa",
+        "rev": "176bb1245216121e127b5c33f7c80887038519d2",
         "type": "github"
       },
       "original": {
         "owner": "shuv1337",
-        "ref": "v0.16.5",
+        "ref": "v0.21.0",
         "repo": "rex-rune",
         "type": "github"
       }
