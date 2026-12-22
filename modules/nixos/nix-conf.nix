@@ -39,9 +39,13 @@
       # every rex-rune bump builds Rune, Ghostty and the whole Rust tree from
       # source. The cache only hits while the input keeps its own nixpkgs pin,
       # so do not add `inputs.rex-rune.inputs.nixpkgs.follows = "nixpkgs"`.
-      extra-substituters = ["https://rex-rune.cachix.org"];
+      extra-substituters = [
+        "https://rex-rune.cachix.org"
+        "https://nix-cache.duxlabs.dev"
+      ];
       extra-trusted-public-keys = [
         "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
+        "dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0="
       ];
     };
     gc = {
