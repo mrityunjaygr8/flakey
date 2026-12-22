@@ -8,7 +8,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
-    rex-rune.url = "github:shuv1337/rex-rune/v0.21.0";
+    rex-rune.url = "github:shuv1337/rex-rune/v0.23.1";
 
     # Home manager
     home-manager.url = "github:nix-community/home-manager/master";
