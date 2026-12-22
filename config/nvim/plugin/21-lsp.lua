@@ -1,6 +1,6 @@
 vim.pack.add({
 	"https://github.com/folke/lazydev.nvim",
-	"https://github.com/saghen/blink.cmp",
+	{ src = "https://github.com/saghen/blink.cmp", version = "v1" },
 	"https://github.com/neovim/nvim-lspconfig",
 	"https://github.com/b0o/SchemaStore.nvim",
 })
@@ -12,7 +12,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		-- Buffer local mappings.
 		-- See `:help vim.lsp.*` for documentation on any of the below functions
 		local map = function(keys, func, desc)
-			vim.keymap.set("n", keys, func, { buffer = ev.buf, desc = "LSP: " .. desc })
+			vim.keymap.set("n", keys, func, { buf = ev.buf, desc = "LSP: " .. desc })
 		end
 		local Snacks = require("snacks")
 
