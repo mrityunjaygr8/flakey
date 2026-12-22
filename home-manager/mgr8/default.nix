@@ -82,7 +82,7 @@ in {
   home.stateVersion = "23.05";
 
   home.packages = with pkgs; [
-    yaak
+    # yaak
     amazon-ecr-credential-helper
     iloader
     # inputs.iloader.packages.${pkgs.system}.default
