@@ -1,17 +1,13 @@
 vim.o.cmdheight = 0
 
--- 'messagesopt' maxheight/timeout are 0.13+ only; 0.12.7 rejects them (E474).
--- 0.13 rejects the old msg.cmd.height / msg.msg.timeout keys.
-if vim.fn.has('nvim-0.13') == 1 then
-	vim.opt.messagesopt:append({ 'maxheight:50', 'timeout:5000' })
-end
+-- 0.13 moved ui2 message timeout/maxheight into 'messagesopt'.
+vim.opt.messagesopt:append({ 'maxheight:50', 'timeout:5000' })
 
 require("vim._core.ui2").enable({
 	enable = true,
 	msg = {
-		target = "msg", -- 0.12 fallback (ignored by 0.13)
 		targets = {
-			default = "msg", -- 0.13 fallback (ignored by 0.12)
+			default = "msg",
 			empty = "cmd",
 			bufwrite = "msg",
 			confirm = "cmd",
@@ -19,7 +15,6 @@ require("vim._core.ui2").enable({
 			echo = "msg",
 			echomsg = "msg",
 			echoerr = "pager",
-			completion = "cmd", -- inert on 0.13; drop after upgrade
 			list_cmd = "pager",
 			lua_error = "pager",
 			lua_print = "msg",
