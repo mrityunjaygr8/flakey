@@ -15,6 +15,10 @@ s.setup({
 	words = { enabled = true },
 })
 
+-- Route vim.ui prompts through snacks (floating input / fuzzy picker).
+vim.ui.select = s.picker.select
+require("snacks.input").enable()
+
 local wk = require("which-key")
 
 wk.add({
