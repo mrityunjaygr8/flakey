@@ -1,7 +1,13 @@
 vim.g.have_nerd_font = true
 
+-- Host providers are unused; skip probing (and health warnings).
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_node_provider = 0
+
 -- For UFO Start
-vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+vim.o.foldexpr = vim.treesitter.foldexpr
 vim.o.foldmethod = 'expr'
 vim.o.foldcolumn = "0"
 vim.o.foldtext = ""
