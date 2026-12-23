@@ -11,10 +11,16 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "<filetype>" },
+	pattern = "*",
 	callback = function()
-		vim.treesitter.start()
-		vim.bo.indentexpr = require("nvim-treesitter").indentexpr
+		-- No-op for filetypes without an installed parser; only then set indentexpr.
+		if not pcall(vim.treesitter.start) then
+			return
+		end
+		-- Leave builtin indent scripts (lua, python, ...) in charge when present.
+		if vim.bo.indentexpr == "" then
+			vim.bo.indentexpr = require("nvim-treesitter").indentexpr
+		end
 	end,
 })
 
