@@ -28,6 +28,12 @@
     # NixOS/nixpkgs#607160 reaches nixos-unstable, then drop this override.
     solaar = inputs.nixpkgs-master.legacyPackages.${prev.stdenv.hostPlatform.system}.solaar;
 
+    # devenv 2.4.0 in the pinned nixpkgs builds its embedded patched Nix 2.35
+    # components from source and is not cached yet after the Rust 1.100 update.
+    # Use the cached build from nixpkgs-stable until nixpkgs catches up, then
+    # drop this override.
+    devenv = inputs.nixpkgs-stable.legacyPackages.${prev.stdenv.hostPlatform.system}.devenv;
+
     # bluer 0.16.1 (vendored by zmk-studio 0.3.1) fails to compile with
     # Rust 1.100's never-type fallback change (E0277 `!: ReadAll`). Apply the
     # upstream fix from bluez/bluer@dc03776 until zmk-studio updates bluer.
