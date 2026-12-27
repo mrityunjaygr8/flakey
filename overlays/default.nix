@@ -28,6 +28,20 @@
     # NixOS/nixpkgs#607160 reaches nixos-unstable, then drop this override.
     solaar = inputs.nixpkgs-master.legacyPackages.${prev.stdenv.hostPlatform.system}.solaar;
 
+    # bluer 0.16.1 (vendored by zmk-studio 0.3.1) fails to compile with
+    # Rust 1.100's never-type fallback change (E0277 `!: ReadAll`). Apply the
+    # upstream fix from bluez/bluer@dc03776 until zmk-studio updates bluer.
+    zmk-studio = prev.zmk-studio.overrideAttrs (old: {
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          bluer="$cargoDepsCopy/source-registry-0/bluer-0.16.1"
+          chmod -R u+w "$bluer"
+          patch -p1 -d "$bluer" \
+            < ${../patches/bluer-0.16.1-never-type.patch}
+        '';
+    });
+
     # wayle 0.7.1 in the pinned nixpkgs builds against sqlite without listing it
     # in buildInputs, so the build fails (NixOS/nixpkgs#584719, #570940). Use the
     # fixed build from nixpkgs-master until nixos-unstable picks it up, then drop

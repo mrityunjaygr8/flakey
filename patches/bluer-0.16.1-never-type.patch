@@ -1,0 +1,229 @@
+From dc03776df95813cf9409320a41c7e8775690ccce Mon Sep 17 00:00:00 2001
+From: Sebastian Urban <surban@surban.net>
+Date: Tue, 19 Nov 2024 11:33:03 +0100
+Subject: [PATCH] Remove fallback to never ! type.
+
+---
+ bluer/src/adapter.rs         |  8 +++++---
+ bluer/src/adv.rs             |  3 ++-
+ bluer/src/agent.rs           |  4 ++--
+ bluer/src/gatt/local.rs      |  6 ++++--
+ bluer/src/gatt/remote.rs     |  6 +++---
+ bluer/src/mesh/management.rs |  2 +-
+ bluer/src/mesh/network.rs    |  2 +-
+ bluer/src/mesh/node.rs       | 10 ++++++----
+ bluer/src/monitor.rs         |  2 +-
+ bluer/src/rfcomm/profile.rs  |  2 +-
+ 10 files changed, 26 insertions(+), 19 deletions(-)
+
+diff --git a/src/adapter.rs b/src/adapter.rs
+index 3afcf0a..aeb77c6 100644
+--- a/src/adapter.rs
++++ b/src/adapter.rs
+@@ -247,8 +247,10 @@ impl Adapter {
+             .single_session(
+                 &self.dbus_path,
+                 async move {
+-                    self.call_method("SetDiscoveryFilter", (self.discovery_filter().await.into_dict(),)).await?;
+-                    self.call_method("StartDiscovery", ()).await?;
++                    let () = self
++                        .call_method("SetDiscoveryFilter", (self.discovery_filter().await.into_dict(),))
++                        .await?;
++                    let () = self.call_method("StartDiscovery", ()).await?;
+                     Ok(())
+                 },
+                 async move {
+@@ -352,7 +354,7 @@ impl Adapter {
+     /// It will remove also the pairing information.
+     pub async fn remove_device(&self, address: Address) -> Result<()> {
+         let path = Device::dbus_path(self.name(), address)?;
+-        self.call_method("RemoveDevice", ((path),)).await?;
++        let () = self.call_method("RemoveDevice", ((path),)).await?;
+         Ok(())
+     }
+ 
+diff --git a/src/adv.rs b/src/adv.rs
+index 2b3f34d..c29ed28 100644
+--- a/src/adv.rs
++++ b/src/adv.rs
+@@ -307,7 +307,8 @@ impl Advertisement {
+         log::trace!("Registering advertisement at {}", &name);
+         let proxy =
+             Proxy::new(SERVICE_NAME, Adapter::dbus_path(&adapter_name)?, TIMEOUT, inner.connection.clone());
+-        proxy.method_call(MANAGER_INTERFACE, "RegisterAdvertisement", (name.clone(), PropMap::new())).await?;
++        let () =
++            proxy.method_call(MANAGER_INTERFACE, "RegisterAdvertisement", (name.clone(), PropMap::new())).await?;
+ 
+         let (drop_tx, drop_rx) = oneshot::channel();
+         let unreg_name = name.clone();
+diff --git a/src/agent.rs b/src/agent.rs
+index 1c584fa..f69cb77 100644
+--- a/src/agent.rs
++++ b/src/agent.rs
+@@ -466,7 +466,7 @@ impl RegisteredAgent {
+ 
+         log::trace!("Registering agent at {}", &name);
+         let proxy = Proxy::new(SERVICE_NAME, MANAGER_PATH, TIMEOUT, inner.connection.clone());
+-        proxy.method_call(MANAGER_INTERFACE, "RegisterAgent", (name.clone(), capability)).await?;
++        let () = proxy.method_call(MANAGER_INTERFACE, "RegisterAgent", (name.clone(), capability)).await?;
+         let connection = inner.connection.clone();
+ 
+         let (drop_tx, drop_rx) = oneshot::channel();
+@@ -486,7 +486,7 @@ impl RegisteredAgent {
+         if request_default {
+             log::trace!("Requesting default agent for {}", &name);
+             let proxy = Proxy::new(SERVICE_NAME, MANAGER_PATH, TIMEOUT, connection);
+-            proxy.method_call(MANAGER_INTERFACE, "RequestDefaultAgent", (name.clone(),)).await?;
++            let () = proxy.method_call(MANAGER_INTERFACE, "RequestDefaultAgent", (name.clone(),)).await?;
+         }
+ 
+         Ok(AgentHandle { name, _drop_tx: drop_tx })
+diff --git a/src/gatt/local.rs b/src/gatt/local.rs
+index a26b7e7..c259074 100644
+--- a/src/gatt/local.rs
++++ b/src/gatt/local.rs
+@@ -1350,7 +1350,9 @@ impl Application {
+         log::trace!("Registering application at {}", &app_path);
+         let proxy =
+             Proxy::new(SERVICE_NAME, Adapter::dbus_path(&adapter_name)?, TIMEOUT, inner.connection.clone());
+-        proxy.method_call(MANAGER_INTERFACE, "RegisterApplication", (app_path.clone(), PropMap::new())).await?;
++        let () = proxy
++            .method_call(MANAGER_INTERFACE, "RegisterApplication", (app_path.clone(), PropMap::new()))
++            .await?;
+ 
+         let (drop_tx, drop_rx) = oneshot::channel();
+         let app_path_unreg = app_path.clone();
+@@ -1437,7 +1439,7 @@ impl Profile {
+         log::trace!("Registering profile at {}", &profile_path);
+         let proxy =
+             Proxy::new(SERVICE_NAME, Adapter::dbus_path(&adapter_name)?, TIMEOUT, inner.connection.clone());
+-        proxy
++        let () = proxy
+             .method_call(MANAGER_INTERFACE, "RegisterApplication", (profile_path.clone(), PropMap::new()))
+             .await?;
+ 
+diff --git a/src/gatt/remote.rs b/src/gatt/remote.rs
+index 4da0a05..6f301df 100644
+--- a/src/gatt/remote.rs
++++ b/src/gatt/remote.rs
+@@ -330,7 +330,7 @@ impl Characteristic {
+     ///
+     /// Takes extended options for the write operation.
+     pub async fn write_ext(&self, value: &[u8], req: &CharacteristicWriteRequest) -> Result<()> {
+-        self.call_method("WriteValue", (value, req.to_dict())).await?;
++        let () = self.call_method("WriteValue", (value, req.to_dict())).await?;
+         Ok(())
+     }
+ 
+@@ -393,7 +393,7 @@ impl Characteristic {
+             .single_session(
+                 &self.dbus_path,
+                 async move {
+-                    self.call_method("StartNotify", ()).await?;
++                    let () = self.call_method("StartNotify", ()).await?;
+                     Ok(())
+                 },
+                 async move {
+@@ -677,7 +677,7 @@ impl Descriptor {
+     ///
+     /// Takes extended options for the write operation.
+     pub async fn write_ext(&self, value: &[u8], req: &DescriptorWriteRequest) -> Result<()> {
+-        self.call_method("WriteValue", (value, req.to_dict())).await?;
++        let () = self.call_method("WriteValue", (value, req.to_dict())).await?;
+         Ok(())
+     }
+ }
+diff --git a/src/mesh/management.rs b/src/mesh/management.rs
+index 8bec21d..4d7a811 100644
+--- a/src/mesh/management.rs
++++ b/src/mesh/management.rs
+@@ -35,7 +35,7 @@ impl Management {
+         let mut rx = self.app_inner.add_node_result_rx.resubscribe();
+ 
+         let opts = HashMap::<String, Variant<Box<dyn RefArg + 'static>>>::new();
+-        self.call_method("AddNode", (uuid.as_bytes().to_vec(), opts)).await?;
++        let () = self.call_method("AddNode", (uuid.as_bytes().to_vec(), opts)).await?;
+ 
+         loop {
+             match rx.recv().await {
+diff --git a/src/mesh/network.rs b/src/mesh/network.rs
+index eb52a2e..6404b34 100644
+--- a/src/mesh/network.rs
++++ b/src/mesh/network.rs
+@@ -63,7 +63,7 @@ impl Network {
+             }
+         });
+ 
+-        self.call_method("Join", (app_hnd.name.clone(), app_hnd.device_id.as_bytes().to_vec())).await?;
++        let () = self.call_method("Join", (app_hnd.name.clone(), app_hnd.device_id.as_bytes().to_vec())).await?;
+ 
+         let result = match app_hnd.join_result_rx.recv().await {
+             Some(Ok(token)) => {
+diff --git a/src/mesh/node.rs b/src/mesh/node.rs
+index aa4c03f..a79e60d 100644
+--- a/src/mesh/node.rs
++++ b/src/mesh/node.rs
+@@ -57,7 +57,7 @@ impl Node {
+             &options,
+             data
+         );
+-        self.call_method("Publish", (path, model_id, options, data.to_vec())).await?;
++        let () = self.call_method("Publish", (path, model_id, options, data.to_vec())).await?;
+ 
+         Ok(())
+     }
+@@ -77,7 +77,7 @@ impl Node {
+             &options,
+             data
+         );
+-        self.call_method("Send", (path, destination, key_index, options, data.to_vec())).await?;
++        let () = self.call_method("Send", (path, destination, key_index, options, data.to_vec())).await?;
+ 
+         Ok(())
+     }
+@@ -99,7 +99,9 @@ impl Node {
+             &options,
+             data
+         );
+-        self.call_method("DevKeySend", (path, destination, remote, net_index, options, data.to_vec())).await?;
++        let () = self
++            .call_method("DevKeySend", (path, destination, remote, net_index, options, data.to_vec()))
++            .await?;
+ 
+         Ok(())
+     }
+@@ -118,7 +120,7 @@ impl Node {
+             net_index,
+             update
+         );
+-        self.call_method("AddAppKey", (path, destination, app_key, net_index, update)).await?;
++        let () = self.call_method("AddAppKey", (path, destination, app_key, net_index, update)).await?;
+ 
+         Ok(())
+     }
+diff --git a/src/monitor.rs b/src/monitor.rs
+index f684a12..653f2cb 100644
+--- a/src/monitor.rs
++++ b/src/monitor.rs
+@@ -402,7 +402,7 @@ impl MonitorManager {
+ 
+         log::trace!("Registering advertisement monitor root at {}", &root);
+         let proxy = Proxy::new(SERVICE_NAME, manager_path, TIMEOUT, inner.connection.clone());
+-        proxy.method_call(MANAGER_INTERFACE, "RegisterMonitor", (root.clone(),)).await?;
++        let () = proxy.method_call(MANAGER_INTERFACE, "RegisterMonitor", (root.clone(),)).await?;
+ 
+         let (_drop_tx, drop_rx) = oneshot::channel();
+         let unreg_root = root.clone();
+diff --git a/src/rfcomm/profile.rs b/src/rfcomm/profile.rs
+index 3817b2d..d170301 100644
+--- a/src/rfcomm/profile.rs
++++ b/src/rfcomm/profile.rs
+@@ -343,7 +343,7 @@ impl RegisteredProfile {
+ 
+         log::trace!("Registering profile at {}", &name);
+         let proxy = Proxy::new(SERVICE_NAME, MANAGER_PATH, TIMEOUT, inner.connection.clone());
+-        proxy
++        let () = proxy
+             .method_call(
+                 MANAGER_INTERFACE,
+                 "RegisterProfile",
