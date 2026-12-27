@@ -23,6 +23,11 @@
     # nixpkgs-master until nixos-unstable picks it up, then drop this override.
     iloader = inputs.nixpkgs-master.legacyPackages.${prev.stdenv.hostPlatform.system}.iloader;
 
+    # python3Packages.hid-parser 0.1.0 rejects flit-core 4.x, breaking solaar
+    # (NixOS/nixpkgs#607147). Use the fixed build from nixpkgs-master until
+    # NixOS/nixpkgs#607160 reaches nixos-unstable, then drop this override.
+    solaar = inputs.nixpkgs-master.legacyPackages.${prev.stdenv.hostPlatform.system}.solaar;
+
     # wayle 0.7.1 in the pinned nixpkgs builds against sqlite without listing it
     # in buildInputs, so the build fails (NixOS/nixpkgs#584719, #570940). Use the
     # fixed build from nixpkgs-master until nixos-unstable picks it up, then drop
