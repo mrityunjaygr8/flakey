@@ -2,6 +2,7 @@
   "currentThemeName": "dynamic",
   "currentThemeCategory": "dynamic",
   "matugenScheme": "scheme-content",
+  "clockFormat": "24h",
   "cornerRadius": 12,
   "wallpaperBackgroundColorMode": "surface",
   "controlCenterShowMicPercent": true,
