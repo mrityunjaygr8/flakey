@@ -79,7 +79,7 @@
         };
       };
       open-pencil = {
-        command = "openpencil-mcp";
+        command = "${pkgs.openpencil-mcp}/bin/openpencil-mcp";
         env.OPENPENCIL_MCP_EVAL = "1";
       };
     };
