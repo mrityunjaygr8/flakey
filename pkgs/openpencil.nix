@@ -48,9 +48,57 @@ pkgs: let
         "$out/share/icons/hicolor/$size/apps/openpencil.png"
     done
   '';
+
+  launcher = pkgs.writeShellApplication {
+    name = "openpencil";
+    runtimeInputs = [pkgs.coreutils pkgs.gnugrep pkgs.procps];
+    text = ''
+      # OpenPencil keeps its hidden permission WebView after the main window closes, so the
+      # windowless process holds the single-instance lock and later launches never open a window.
+      # If a previous process has no Mango window, terminate it before starting a fresh one.
+      mmsg=""
+      if command -v mmsg >/dev/null 2>&1; then
+        mmsg="$(command -v mmsg)"
+      elif [ -x /run/current-system/sw/bin/mmsg ]; then
+        mmsg="/run/current-system/sw/bin/mmsg"
+      fi
+      if [ -n "$mmsg" ]; then
+        clients="$("$mmsg" get all-clients 2>/dev/null || true)"
+        stale=()
+        for pid in $(pgrep -x OpenPencil 2>/dev/null || true); do
+          if ! grep -q "\"pid\":''${pid}[,}]" <<<"$clients"; then
+            stale+=("$pid")
+          fi
+        done
+        if [ "''${#stale[@]}" -gt 0 ]; then
+          kill "''${stale[@]}" 2>/dev/null || true
+          for _ in $(seq 1 25); do
+            alive=0
+            for pid in "''${stale[@]}"; do
+              if kill -0 "$pid" 2>/dev/null; then
+                alive=1
+              fi
+            done
+            [ "$alive" -eq 0 ] && break
+            sleep 0.2
+          done
+          for pid in "''${stale[@]}"; do
+            kill -9 "$pid" 2>/dev/null || true
+          done
+        fi
+      fi
+      # Do not load host GIO modules into the AppImage's bundled GTK stack.
+      unset GIO_EXTRA_MODULES
+      exec ${appimage}/bin/openpencil "$@"
+    '';
+  };
 in
   pkgs.symlinkJoin {
     inherit pname version;
     paths = [appimage desktopItem icons];
+    postBuild = ''
+      rm -f "$out/bin/openpencil"
+      ln -s ${launcher}/bin/openpencil "$out/bin/openpencil"
+    '';
     meta = appimage.meta;
   }
