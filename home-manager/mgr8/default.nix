@@ -98,6 +98,7 @@ in {
     bun
     obsidian
     openpencil
+    openpencil-mcp
     xan
     tesseract
     ghostty

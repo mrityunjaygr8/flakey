@@ -78,6 +78,10 @@
           Authorization = "Bearer {env:GITHUB_TOKEN}";
         };
       };
+      open-pencil = {
+        command = "openpencil-mcp";
+        env.OPENPENCIL_MCP_EVAL = "1";
+      };
     };
   };
 
