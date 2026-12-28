@@ -97,6 +97,7 @@ in {
     ssm-session-manager-plugin
     bun
     obsidian
+    openpencil
     xan
     tesseract
     ghostty
