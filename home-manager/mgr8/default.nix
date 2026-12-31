@@ -35,6 +35,7 @@ in {
     # ../../modules/home-manager/hyprland.nix
     ../../modules/home-manager/mango.nix
     ../../modules/home-manager/opencode.nix
+    ../../modules/home-manager/pengvin.nix
     ../../modules/home-manager/pi.nix
     ../../modules/home-manager/rex-rune.nix
     ../../modules/home-manager/sops.nix

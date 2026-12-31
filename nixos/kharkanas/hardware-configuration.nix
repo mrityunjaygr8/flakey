@@ -17,6 +17,13 @@
   boot.kernelModules = ["kvm-amd"];
   boot.extraModulePackages = [];
 
+  # Second half of /dev/sda (MBR disk signature d7bbea66, partition 2), ext4.
+  fileSystems."/games" = {
+    device = "/dev/disk/by-partuuid/d7bbea66-02";
+    fsType = "ext4";
+    options = ["defaults" "noatime" "x-gvfs-show"];
+  };
+
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
   # (the default) this is the recommended approach. When using systemd-networkd it's
   # still possible to use this option, but it's recommended to use it in conjunction

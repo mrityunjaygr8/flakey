@@ -25,6 +25,7 @@
     ./disko-config.nix
     ../common
     ../../modules/nixos/gnome.nix
+    ../../modules/nixos/gaming.nix
     # ../../modules/nixos/hyprland.nix
     ../../modules/nixos/rex.nix
     ../../modules/nixos/mango.nix
