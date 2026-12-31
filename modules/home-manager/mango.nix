@@ -142,6 +142,7 @@ in {
         "SUPER,b,spawn,firefox"
         "SUPER,c,spawn,chromium"
         "SUPER+SHIFT,l,spawn,${lockCommand}"
+        "SUPER+ALT,space,spawn,hex dictation toggle"
         "NONE,Print,spawn,${screenshotPicker}/bin/mango-screenshot-picker"
         "SUPER+SHIFT,v,spawn,ghostty --class=window.clipse.output -e clipse"
         "SUPER+SHIFT,w,spawn,dms ipc call wallpaper next"

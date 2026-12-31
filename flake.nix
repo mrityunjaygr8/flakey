@@ -51,6 +51,13 @@
 
     iloader.url = "github:nab138/iloader";
     iloader.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Only used for its Home Manager module (service/settings). The package
+    # itself comes from nixpkgs (pkgs.anomaly-hex), which is binary-cached.
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
