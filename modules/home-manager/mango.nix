@@ -47,6 +47,63 @@
   screenshotPicker = pkgs.writeShellScriptBin "mango-screenshot-picker" ''
     exec ${pkgs.quickshell}/bin/quickshell -p ${screenshotPickerQml}
   '';
+  hexDictationToggle = pkgs.writeShellApplication {
+    name = "hex-dictation-toggle";
+    runtimeInputs = [pkgs.anomaly-hex pkgs.systemd pkgs.jq pkgs.pipewire pkgs.coreutils];
+    text = ''
+      set -u
+      state=$(hex status --json 2>/dev/null | jq -r '.capture.state // empty' 2>/dev/null || true)
+      if [ "$state" = "recording" ]; then
+        hex dictation stop >/dev/null 2>&1 || true
+        exit 0
+      fi
+
+      players_file=$(mktemp "''${XDG_RUNTIME_DIR:-/tmp}/hex-dictation-players.XXXXXX")
+      resume_players() {
+        while IFS= read -r bus; do
+          [ -n "$bus" ] || continue
+          busctl --user call "$bus" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Play >/dev/null 2>&1 || true
+        done < "$players_file"
+        rm -f "$players_file"
+      }
+
+      # Pause the players that are playing before the microphone opens, since
+      # the Bluetooth A2DP -> HFP switch itself makes Firefox pause.
+      while read -r bus _; do
+        case "$bus" in
+          org.mpris.MediaPlayer2.*) ;;
+          *) continue ;;
+        esac
+        status=$(busctl --user get-property "$bus" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null || true)
+        case "$status" in
+          *Playing*)
+            printf '%s\n' "$bus" >> "$players_file"
+            busctl --user call "$bus" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Pause >/dev/null 2>&1 || true
+            ;;
+        esac
+      done < <(busctl --user list --no-legend 2>/dev/null)
+
+      hex dictation start >/dev/null 2>&1 || true
+
+      (
+        sleep 0.2
+        while true; do
+          current=$(hex status --json 2>/dev/null | jq -r '.capture.state // empty' 2>/dev/null || true)
+          [ "$current" = "recording" ] || break
+          sleep 0.2
+        done
+        # Let the headset return to A2DP before resuming media, or Firefox
+        # pauses again when the Bluetooth sink changes back.
+        for _ in {1..30}; do
+          if pw-dump 2>/dev/null | jq -e 'any(.. | objects; (.info?.props?."api.bluez5.profile"? // "") == "headset-head-unit") | not' >/dev/null 2>&1; then
+            break
+          fi
+          sleep 0.1
+        done
+        resume_players
+      ) >/dev/null 2>&1 &
+    '';
+  };
   lockCommand = "${dmsPackage}/bin/dms ipc call lock lock";
   clipboardHistoryLaunch = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store &";
   shellLaunch = "${dmsPackage}/bin/dms run";
@@ -142,7 +199,7 @@ in {
         "SUPER,b,spawn,firefox"
         "SUPER,c,spawn,chromium"
         "SUPER+SHIFT,l,spawn,${lockCommand}"
-        "SUPER+ALT,space,spawn,hex dictation toggle"
+        "SUPER+ALT,space,spawn,${hexDictationToggle}/bin/hex-dictation-toggle"
         "NONE,Print,spawn,${screenshotPicker}/bin/mango-screenshot-picker"
         "SUPER+SHIFT,v,spawn,ghostty --class=window.clipse.output -e clipse"
         "SUPER+SHIFT,w,spawn,dms ipc call wallpaper next"

@@ -45,9 +45,18 @@
     }
   ];
 
+  # Switch the headset back to A2DP as soon as the dictation microphone
+  # releases. The default 4 s delay lets Hex resume media while the headset is
+  # still in HFP; Firefox then pauses again when the sink switches to A2DP.
+  services.pipewire.wireplumber.extraConfig."51-bt-autoswitch" = {
+    "wireplumber.settings" = {
+      "bluetooth.autoswitch-restore-timeout" = 0;
+    };
+  };
+
   # This desktop has no built-in microphone. Let Hex use the Bluetooth
-  # headset's microphone through PipeWire, and release it between dictations
-  # so the headset returns to A2DP otherwise.
+  # headset's microphone through PipeWire, release it between dictations,
+  # and pause/resume MPRIS media around the HFP profile switch.
   systemd.user.services.hex-kharkanas-mic = {
     description = "Apply kharkanas Hex microphone settings";
     wantedBy = ["mango-session.target"];
@@ -60,6 +69,7 @@
           microphone = "PipeWire Sound Server";
           avoid_bluetooth_microphone = false;
           release_microphone_while_idle = true;
+          recording_audio_behavior = "pause_media";
         })
       }";
     };
