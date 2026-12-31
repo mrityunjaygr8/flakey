@@ -80,17 +80,5 @@
           ../patches/wf-recorder-ffmpeg9.patch
         ];
     });
-
-    # Some headsets re-confirm the current HFP codec with AT+BCC/AT+BCS during
-    # eSCO setup. Freeing the transport there closes the SCO socket mid-connect
-    # and can leave an orphaned eSCO link that breaks later Bluetooth mic use.
-    # Keep the transport when the codec is unchanged.
-    pipewire = prev.pipewire.overrideAttrs (old: {
-      patches =
-        (old.patches or [])
-        ++ [
-          ../patches/pipewire-bluez5-keep-transport-at-bcs.patch
-        ];
-    });
   };
 }

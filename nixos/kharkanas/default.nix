@@ -7,7 +7,21 @@
   config,
   pkgs,
   ...
-}: {
+}: let
+  # Some headsets re-confirm the current HFP codec with AT+BCC/AT+BCS during
+  # eSCO setup. Freeing the transport there closes the SCO socket mid-connect
+  # and can leave an orphaned eSCO link that breaks later Bluetooth mic use.
+  # Keep the transport when the codec is unchanged. Scope this to kharkanas's
+  # PipeWire/WirePlumber services so GNOME packages (mutter/gnome-shell) don't
+  # rebuild against a patched libpipewire.
+  pipewire = pkgs.pipewire.overrideAttrs (old: {
+    patches =
+      (old.patches or [])
+      ++ [
+        ../../patches/pipewire-bluez5-keep-transport-at-bcs.patch
+      ];
+  });
+in {
   # You can import other NixOS modules here
   imports = [
     # If you want to use modules your own flake exports (from modules/nixos):
@@ -44,6 +58,12 @@
       patch = ../../patches/linux-btusb-intel-hfp-quirk.patch;
     }
   ];
+
+  # Use the patched PipeWire only for the audio services on this host.
+  services.pipewire.package = pipewire;
+  services.pipewire.wireplumber.package = pkgs.wireplumber.override {
+    inherit pipewire;
+  };
 
   # Switch the headset back to A2DP as soon as the dictation microphone
   # releases. The default 4 s delay lets Hex resume media while the headset is
