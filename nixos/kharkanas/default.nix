@@ -72,6 +72,20 @@ in {
     "wireplumber.settings" = {
       "bluetooth.autoswitch-restore-timeout" = 0;
     };
+    # A failed A2DP transport can make WirePlumber store the "off" profile
+    # for the headset; don't restore that on the next connect.
+    "monitor.bluez.rules" = [
+      {
+        matches = [
+          {
+            "device.name" = "~bluez_card.*";
+          }
+        ];
+        actions.update-props = {
+          "session.dont-restore-off-profile" = true;
+        };
+      }
+    ];
   };
 
   # This desktop has no built-in microphone. Let Hex use the Bluetooth
