@@ -1,7 +1,15 @@
 # This file defines overlays
 {inputs, ...}: {
   # This one brings our custom packages from the 'pkgs' directory
-  additions = final: _prev: import ../pkgs final;
+  additions = final: _prev:
+    (import ../pkgs final)
+    // {
+      # Upstream omits aws-lc from buildInputs while cargoSetupHook sets
+      # AWS_LC_SYS_USE_SYSTEM=1, so aws-lc-sys panics during the build.
+      pengvin = (inputs.pengvin.packages.${final.stdenv.hostPlatform.system}.pengvin).overrideAttrs (old: {
+        buildInputs = (old.buildInputs or []) ++ [final.aws-lc];
+      });
+    };
 
   # This one contains whatever you want to overlay
   # You can change versions, add patches, set compilation flags, anything really.

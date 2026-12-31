@@ -58,6 +58,11 @@
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Canonical Radicle main commit 7bc48e712584ed610b51fb45be48e940a2a0d58b
+    # (mirror), packaged with its own pinned rust-overlay toolchain.
+    pengvin.url = "git+https://git.gtahub.st/joshdude/PengVIn.git?rev=7bc48e712584ed610b51fb45be48e940a2a0d58b";
+    pengvin.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -82,7 +87,15 @@
   in {
     # Your custom packages
     # Accessible through 'nix build', 'nix shell', etc
-    packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
+    packages = forAllSystems (system:
+      (import ./pkgs nixpkgs.legacyPackages.${system})
+      // {
+        # Upstream omits aws-lc from buildInputs while cargoSetupHook sets
+        # AWS_LC_SYS_USE_SYSTEM=1, so aws-lc-sys panics during the build.
+        pengvin = (inputs.pengvin.packages.${system}.pengvin).overrideAttrs (old: {
+          buildInputs = (old.buildInputs or []) ++ [nixpkgs.legacyPackages.${system}.aws-lc];
+        });
+      });
     # Formatter for your nix files, available through 'nix fmt'
     # Other options beside 'alejandra' include 'nixpkgs-fmt'
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);

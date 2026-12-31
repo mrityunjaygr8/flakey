@@ -551,6 +551,28 @@
         "type": "github"
       }
     },
+    "pengvin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1798700049,
+        "narHash": "sha256-kVh6W8pw50JXip22PF2urQCgnT6z16ICrwjBUjvqP3M=",
+        "ref": "refs/heads/main",
+        "rev": "7bc48e712584ed610b51fb45be48e940a2a0d58b",
+        "revCount": 38,
+        "type": "git",
+        "url": "https://git.gtahub.st/joshdude/PengVIn.git"
+      },
+      "original": {
+        "rev": "7bc48e712584ed610b51fb45be48e940a2a0d58b",
+        "type": "git",
+        "url": "https://git.gtahub.st/joshdude/PengVIn.git"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": "nixpkgs_2"
@@ -599,9 +621,31 @@
         "nixpkgs": "nixpkgs",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-stable": "nixpkgs-stable",
+        "pengvin": "pengvin",
         "rex": "rex",
         "rex-rune": "rex-rune",
         "sops-nix": "sops-nix"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "pengvin",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797093872,
+        "narHash": "sha256-qGbmxE1eJOYSeCiJwKjpc6Szh4Fn/G4E13Gd55hGqew=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "4e81a34ecf6f8bb19dd28a404b2682af0ae7f6f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "scenefx": {
