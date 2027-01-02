@@ -3,6 +3,9 @@
     pengvin
   ];
 
+  home.sessionVariables.VK_ADD_IMPLICIT_LAYER_PATH =
+    "${pkgs.mangohud}/share/vulkan/implicit_layer.d";
+
   xdg.desktopEntries.pengvin = {
     name = "PengVIn";
     genericName = "GTA VI runtime";
